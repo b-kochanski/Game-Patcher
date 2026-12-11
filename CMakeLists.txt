@@ -17,8 +17,10 @@ qt_add_executable(appGamePatcher
     main.cpp
     src/patcher/PatchController.hpp
     src/patcher/PatchController.cpp
+    src/patcher/PatchDownloader.hpp
     src/patcher/PatchDownloader.cpp
     src/patcher/PatchDownloader.hpp
+    src/patcher/PatchDownloader.cpp
 )
 
 qt_add_qml_module(appGamePatcher
@@ -27,6 +29,8 @@ qt_add_qml_module(appGamePatcher
     Main.qml
     SOURCES src/patcher/PatchDownloader.hpp
     src/patcher/PatchDownloader.cpp
+    src/patcher/PatchVerifier.hpp
+    src/patcher/PatchVerifier.cpp
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

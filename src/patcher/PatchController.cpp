@@ -2,13 +2,14 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QDebug>
+#include <QDir>
 #include "PatchController.hpp"
+#include "PatchVerifier.hpp"
 
 CPatchController::CPatchController(QObject* parent) : QObject(parent)
 {
-    connect(&m_Downloader, &CPatchDownloader::Success, this, [this](const QByteArray& data)
+    connect(&m_Downloader, &CPatchDownloader::OnSuccess, this, [this](const QByteArray& data)
     {
-        //m_Status = QStringLiteral("Download Successfull");
         const auto document = QJsonDocument::fromJson(data);
         const auto manifest = document.object();
         const auto version = manifest.value(QStringLiteral("version")).toString();
@@ -18,14 +19,12 @@ CPatchController::CPatchController(QObject* parent) : QObject(parent)
         {
             m_Status = QStringLiteral("Wrong Manifest");
         }
-        else
-        {
-            m_Status = QStringLiteral("Version: %1 - Files: %2")
-                           .arg(version)
-                           .arg(files.toArray().size());
-        }
 
         const auto entries = files.toArray();
+        const QDir gameDirectory(QStringLiteral("demo/game")); // dont-forget to setup it in config
+
+        QStringList downloadList;
+
         for (const auto& entry : entries)
         {
             const auto file = entry.toObject();
@@ -33,10 +32,11 @@ CPatchController::CPatchController(QObject* parent) : QObject(parent)
             const auto size = file.value(QStringLiteral("size")).toInteger(-1);
             const auto sha256 = file.value(QStringLiteral("sha256")).toString();
 
+            // make separate method to verify it instead of 3 if states
             if (path.isEmpty())
             {
                 m_Status = QStringLiteral("Wrong Manifest: missing file path");
-                emit StatusChanged();
+                emit OnStatusChanged();
                 return;
             }
 
@@ -45,7 +45,7 @@ CPatchController::CPatchController(QObject* parent) : QObject(parent)
                 m_Status = QStringLiteral("Wrong file %1 size %2")
                             .arg(path)
                             .arg(size);
-                emit StatusChanged();
+                emit OnStatusChanged();
                 return;
             }
 
@@ -53,20 +53,32 @@ CPatchController::CPatchController(QObject* parent) : QObject(parent)
             {
                 m_Status = QStringLiteral("Wrong SHA for file: %1")
                                .arg(path);
-                emit StatusChanged();
+                emit OnStatusChanged();
                 return;
+            }
+
+            const auto localPath = gameDirectory.filePath(path);
+            if (!CPatchVerifier::IsMatching(localPath, sha256, size))
+            {
+                downloadList.append(path);
             }
 
             qInfo() << "File in manifest:" << path;
         }
 
-        emit StatusChanged();
+        m_FilesToDownload = downloadList;
+        m_Status = QStringLiteral("Version: %1 - Files to download: %2")
+                       .arg(version)
+                       .arg(m_FilesToDownload.size());
+
+        emit OnUpdateAvaliable();
+        emit OnStatusChanged();
     });
 
-    connect(&m_Downloader, &CPatchDownloader::Failed, this, [this](const QString& message)
+    connect(&m_Downloader, &CPatchDownloader::OnFailed, this, [this](const QString& message)
     {
         m_Status = QStringLiteral("Download Failed: ") + message;
-        emit StatusChanged();
+        emit OnStatusChanged();
     });
 }
 
@@ -75,11 +87,25 @@ QString CPatchController::GetStatus() const
     return m_Status;
 }
 
-void CPatchController::CheckForUpdates()
+bool CPatchController::IsUpdateAvaliable() const
 {
-    m_Status = QStringLiteral("Verifing files..");
-    emit StatusChanged();
+    return m_FilesToDownload.size() > 0;
+}
 
-   m_Downloader.Download(QUrl(QStringLiteral("http://127.0.0.1:8000/manifest.json")));
+void CPatchController::ClickVerify()
+{
+    m_FilesToDownload.clear();
+    emit OnUpdateAvaliable();
+
+    m_Status = QStringLiteral("Verifing files..");
+    emit OnStatusChanged();
+
+   m_Downloader.Download(QUrl(QStringLiteral("http://127.0.0.1:8000/manifest.json"))); // dont-forget to setup it in config
+}
+
+void CPatchController::ClickUpdate()
+{
+    m_Status = QStringLiteral("Updating..");
+    emit OnStatusChanged();
 }
 
