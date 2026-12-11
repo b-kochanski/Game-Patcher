@@ -1,0 +1,7 @@
+/build/
+/build-*/
+/out/
+/.qtcreator/
+/CMakeUserPresets.json
+CMakeLists.txt.user*
+/.qmlls.ini

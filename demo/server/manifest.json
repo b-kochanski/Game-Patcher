@@ -1,0 +1,11 @@
+{
+    "version" : "0.0.0",
+    "files" : [
+       {
+        "path": "test.txt",
+        "size": 20,
+        "sha256": "0086a9f36354f26daaa8a808864a69d29b4c6d800e0b2479688e0e925e9f9ac1"
+        }
+
+    ]
+}
