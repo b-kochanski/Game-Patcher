@@ -2,8 +2,11 @@
 
 #include <QString>
 
+#include "src/patcher/PatchConstants.hpp"
+
 class CPatchVerifier
 {
 public:
-    static bool IsMatching(const QString& path, const QString& expectedSHA256, qint64 expectedSize);
+    static bool IsMatching(const TPatchFile& patchFile);
+    static bool IsProperFile(const TPatchFile& patchFile);
 };

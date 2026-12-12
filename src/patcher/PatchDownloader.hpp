@@ -4,6 +4,8 @@
 #include <QUrl>
 #include <QNetworkAccessManager>
 
+#include "PatchConstants.hpp"
+
 class CPatchDownloader : public QObject
 {
     Q_OBJECT;
@@ -11,11 +13,11 @@ class CPatchDownloader : public QObject
 public:
     CPatchDownloader(QObject* object = nullptr);
 
-    void Download(const QUrl & url);
+    void Download(const QUrl & url, EDownloadType downloadType);
 
 signals:
-    void Success(const QByteArray& data);
-    void Failed(const QString & message);
+    void OnSuccess(const QUrl& url, EDownloadType downloadType, const QByteArray& data);
+    void OnFailed(const QString & message);
 
 private:
     QNetworkAccessManager m_NetworkManager;

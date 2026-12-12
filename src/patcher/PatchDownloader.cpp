@@ -1,24 +1,25 @@
-#include "src/patcher/PatchDownloader.hpp"
 #include <QDebug>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 
+#include "PatchDownloader.hpp"
+
 CPatchDownloader::CPatchDownloader(QObject* pParent) {};
 
-void CPatchDownloader::Download(const QUrl & url)
+void CPatchDownloader::Download(const QUrl& url, EDownloadType downloadType)
 {
     auto * pReply = m_NetworkManager.get(QNetworkRequest(url));
 
-    connect(pReply, &QNetworkReply::finished, this, [this, pReply]()
+    connect(pReply, &QNetworkReply::finished, this, [this, pReply, url, downloadType]()
     {
         if (pReply->error() == QNetworkReply::NoError)
         {
-            emit Success(pReply->readAll());
+            emit OnSuccess(url, downloadType, pReply->readAll());
         }
         else
         {
             qWarning() << pReply->errorString();
-            emit Failed(pReply->errorString());
+            emit OnFailed(pReply->errorString());
         }
 
         pReply->deleteLater();

@@ -4,7 +4,8 @@
 #include <QString>
 #include <QStringList>
 
-#include "src/patcher/PatchDownloader.hpp"
+#include "PatchConstants.hpp"
+#include "PatchDownloader.hpp"
 
 class CPatchController : public QObject
 {
@@ -26,7 +27,15 @@ class CPatchController : public QObject
         void OnUpdateAvaliable();
 
     private:
+        void DownloadManifest();
+        void DownloadFile(const TPatchFile& patchFile);
+        bool SaveFile(const TPatchFile& patchFile, const QByteArray& data);
+
+        void HandleDownload(const QByteArray& data);
+        void HandleDownload(const QUrl& url, const QByteArray& data);
+
+    private:
         QString m_Status = QString("Waiting");
-        QStringList m_FilesToDownload;
+        QList<TPatchFile> m_FilesToDownload;
         CPatchDownloader m_Downloader;
 };
