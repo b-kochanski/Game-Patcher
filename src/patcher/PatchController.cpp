@@ -223,6 +223,10 @@ void CPatchController::DownloadFile(const TPatchFile& patchFile) // Request for 
 {
     QUrl url(m_ServerAddr);
     url.setPath(QStringLiteral("/") + patchFile.path);
+
+    m_Status = "Downloading: " + patchFile.path;
+    emit OnStatusChanged();
+
     m_Downloader.Download(url, EDownloadType::DOWNLOAD_FILE);
 }
 
