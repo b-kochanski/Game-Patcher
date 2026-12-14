@@ -10,6 +10,11 @@ void CPatchDownloader::Download(const QUrl& url, EDownloadType downloadType)
 {
     auto * pReply = m_NetworkManager.get(QNetworkRequest(url));
 
+    if (downloadType == EDownloadType::DOWNLOAD_FILE)
+    {
+        connect(pReply, &QNetworkReply::downloadProgress, this, &CPatchDownloader::OnFileProgress);
+    }
+
     connect(pReply, &QNetworkReply::finished, this, [this, pReply, url, downloadType]()
     {
         if (pReply->error() == QNetworkReply::NoError)

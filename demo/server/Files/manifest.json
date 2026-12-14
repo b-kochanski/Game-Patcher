@@ -1,0 +1,25 @@
+{
+    "files": [
+        {
+            "path": "progress-large.txt",
+            "sha256": "c9483f9a1d733e10008ba43efe5bf961cc487dc4bd53de9da9c37a2eaa4423a0",
+            "size": 1048576
+        },
+        {
+            "path": "progress-small.txt",
+            "sha256": "63569467c82ff0c38ba3ff7ade5e9f1144690af9f69c6cfd22fd9d89897fbb13",
+            "size": 41
+        },
+        {
+            "path": "test1.txt",
+            "sha256": "63569467c82ff0c38ba3ff7ade5e9f1144690af9f69c6cfd22fd9d89897fbb13",
+            "size": 41
+        },
+        {
+            "path": "test2.txt",
+            "sha256": "63569467c82ff0c38ba3ff7ade5e9f1144690af9f69c6cfd22fd9d89897fbb13",
+            "size": 41
+        }
+    ],
+    "version": "0.0.0.0"
+}

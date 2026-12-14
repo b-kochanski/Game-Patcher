@@ -6,84 +6,94 @@ ApplicationWindow
 {
     id: window
     required property var patchController
+
     width: 300
     height: 300
-    minimumWidth: 200
-    minimumHeight: 250
+    minimumWidth: 300
+    minimumHeight: 300
     visible: true
     title: qsTr("Game Patcher")
 
-    property bool lightMode: Application.styleHints.colorScheme === Qt.Light
-    property color reallyDark: "#1f1f1f"
-    property color dark: "#262626"
-    property color reallyLight: "#e7e7e7"
-    property color light: "#e0e0e0"
-
-    GridLayout
+    ColumnLayout
     {
-        id: grid
-        columns: width < 400 ? 1 : 2
-        rowSpacing: 0
-        columnSpacing: 0
+        id: mainLayout
         anchors.fill: parent
+        anchors.margins: 16
+        spacing: 12
 
-        Rectangle
+        readonly property real sectionHeight: height - spacing
+
+        // Upper-Layout (Buttons + Status)
+        ColumnLayout
         {
-            id: rectangle1
-            color: window.lightMode ? window.reallyLight : window.reallyDark
-            Layout.fillHeight: true
             Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredHeight: mainLayout.sectionHeight * 0.6
 
-            ColumnLayout
+            // Verify Button
+            Button
             {
-                anchors.fill: parent
-                Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
+                text: qsTr("Verify Patch")
+                onClicked: window.patchController.ClickVerify()
+            }
 
-                Label
-                {
-                    id: text1
-                    color: window.lightMode ? window.dark : window.light
-                    font.pixelSize: 120
-                    fontSizeMode: Text.Fit
-                    text: window.patchController.status
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.margins: 16
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
+            // Download Button
+            Button
+            {
+                text: qsTr("Download")
+                onClicked: window.patchController.ClickUpdate()
+            }
+
+            // Test Button to Remove Files
+            Button
+            {
+                text: qsTr("Remove Files")
+                onClicked: window.patchController.ClickTestRemove()
+            }
+
+            // Status Text
+            Label
+            {
+                text: window.patchController.status
             }
         }
 
-        Rectangle
+        // Lower Layout - Progress Bars
+        ColumnLayout
         {
-            id: rectangle2
-            color: window.lightMode ? window.light : window.dark
-            Layout.fillHeight: true
             Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredHeight: mainLayout.sectionHeight * 0.4
 
-            ColumnLayout
+            // Current Progress Bar
+            ProgressBar
             {
-                anchors.fill: parent
-                Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
+                Layout.fillWidth: true
+                value: window.patchController.fileProgress
 
-                Button
+                Label
                 {
-                    id: button1
-                    text: qsTr("Verify Patch")
-                    Layout.bottomMargin: 16
-                    Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-                    onClicked: window.patchController.ClickVerify()
+                    id: progress_file_label
+                    text: qsTr("Current file")
+                    anchors.left: parent.left
+                    anchors.bottom: parent.top
+                    anchors.bottomMargin: 4
                 }
+            }
 
-                Button
+            // Total Progress Bar
+            ProgressBar
+            {
+                Layout.fillWidth: true
+                value: window.patchController.totalProgress
+
+                Label
                 {
-                    id: button2
-                    text: qsTr("Update");
-                    Layout.bottomMargin: 16
-                    Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-                    enabled: window.patchController.updateAvaliable
-                    onClicked: window.patchController.ClickUpdate()
+                    id: progress_total_label
+                    text: qsTr("Total progress")
+                    anchors.left: parent.left
+                    anchors.bottom: parent.top
+                    anchors.bottomMargin: 4
                 }
             }
         }

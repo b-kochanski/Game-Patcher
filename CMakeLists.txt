@@ -13,11 +13,11 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/importedcontent/CMakeLists.txt")
     add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/importedcontent)
 endif()
 
-qt_add_executable(appGamePatcher
+qt_add_executable(GamePatcher
     main.cpp
 )
 
-qt_add_qml_module(appGamePatcher
+qt_add_qml_module(GamePatcher
     URI GamePatcher
     QML_FILES
     Main.qml
@@ -33,20 +33,28 @@ qt_add_qml_module(appGamePatcher
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an
 # explicit, fixed bundle identifier manually though.
-set_target_properties(appGamePatcher PROPERTIES
-    #    MACOSX_BUNDLE_GUI_IDENTIFIER com.example.appGamePatcher
+set_target_properties(GamePatcher PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )
 
-target_link_libraries(appGamePatcher
+target_link_libraries(GamePatcher
     PRIVATE Qt6::Quick
     PRIVATE Qt6::Network
 )
 
-install(TARGETS appGamePatcher
+# Manifest Generator as a Separted Tool
+add_executable(ManifestGenerator
+    tools/ManifestGenerator/main.cpp
+)
+
+target_link_libraries(ManifestGenerator
+    PRIVATE Qt6::Core
+)
+
+install(TARGETS GamePatcher
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

@@ -18,6 +18,7 @@ public:
 signals:
     void OnSuccess(const QUrl& url, EDownloadType downloadType, const QByteArray& data);
     void OnFailed(const QString & message);
+    void OnFileProgress(double bytesReceived, double bytesTotal);
 
 private:
     QNetworkAccessManager m_NetworkManager;

@@ -29,7 +29,33 @@ CPatchController::CPatchController(QObject* parent) : QObject(parent)
     {
         m_Status = QStringLiteral("Download Failed: ") + message;
         emit OnStatusChanged();
+        emit OnProgressChanged();
     });
+
+    connect(&m_Downloader, &CPatchDownloader::OnFileProgress, this, [this](const double bytesReceived, const double bytesTotal)
+    {
+        if (bytesTotal <= 0)
+            return;
+
+        m_FileProgress = bytesReceived / bytesTotal;
+        emit OnProgressChanged();
+    });
+}
+
+double CPatchController::GetFileProgress() const
+{
+    return m_FileProgress;
+}
+
+double CPatchController::GetTotalProgress() const
+{
+    if (m_TotalFiles <= 0)
+        return 0;
+
+    const double completeFiles = m_TotalFiles - m_FilesToDownload.size();
+    const double currentFile = m_FilesToDownload.isEmpty() ? 0.0 : m_FileProgress;
+
+    return (completeFiles + currentFile) / m_TotalFiles;
 }
 
 QString CPatchController::GetStatus() const
@@ -94,6 +120,7 @@ void CPatchController::HandleDownload(const QByteArray& data) // Handle manifest
     }
 
     m_FilesToDownload = downloadList;
+    m_TotalFiles = m_FilesToDownload.size();
     m_Status = QStringLiteral("Version: %1 - Files to download: %2")
                    .arg(version)
                    .arg(m_FilesToDownload.size());
@@ -116,6 +143,7 @@ void CPatchController::HandleDownload(const QUrl& url, const QByteArray& data) /
     {
         m_Status = QStringLiteral("Could not save temp-file");
         emit OnStatusChanged();
+        emit OnProgressChanged();
         return;
     }
 
@@ -130,14 +158,31 @@ void CPatchController::HandleDownload(const QUrl& url, const QByteArray& data) /
         qInfo() << "Downloaded file not matching: " << downloadedFile.path;
         m_Status = QStringLiteral("Downloaded file not matching: %1").arg(downloadedFile.path);
         emit OnStatusChanged();
+        emit OnProgressChanged();
         return;
     }
 
     if (SaveFile(patchFile, data))
     {
         qInfo() << "Downloaded file:" << url.path();
-        m_Status = QStringLiteral("Downloaded: %1 (%2 Bytes)").arg(patchFile.path, data.size());
+        m_Status = QStringLiteral("Downloaded: %1 (%2 Bytes)")
+                                .arg(patchFile.path)
+                                .arg(data.size());
+
+        m_FilesToDownload.removeFirst(); // Remove from download-list it's ready.
+        m_FileProgress = m_FilesToDownload.isEmpty() ? 1.0 : 0.0;
+
+        emit OnUpdateAvaliable();
         emit OnStatusChanged();
+        emit OnProgressChanged();
+    }
+
+    // Downloading Another File
+    if (IsUpdateAvaliable())
+    {
+        DownloadFile(m_FilesToDownload.front());
+        emit OnStatusChanged();
+        emit OnProgressChanged();
     }
 }
 
@@ -181,9 +226,32 @@ void CPatchController::DownloadFile(const TPatchFile& patchFile) // Request for 
     m_Downloader.Download(url, EDownloadType::DOWNLOAD_FILE);
 }
 
+// Test Button
+void CPatchController::ClickTestRemove()
+{
+    QDir testDirectory(m_FilesDirectory);
+    const auto files = testDirectory.entryList(QDir::Files | QDir::NoSymLinks);
+
+    for (const auto& fileName : files)
+    {
+        testDirectory.remove(fileName);
+    }
+
+    m_FilesToDownload.clear();
+    m_FileProgress = 0;
+    m_TotalFiles = 0;
+
+    emit OnUpdateAvaliable();
+    emit OnProgressChanged();
+    emit OnStatusChanged();
+}
+
 void CPatchController::ClickVerify()
 {
     m_FilesToDownload.clear();
+    m_TotalFiles = 0;
+    m_FileProgress = 0;
+
     emit OnUpdateAvaliable();
 
     m_Status = QStringLiteral("Verifing files..");
